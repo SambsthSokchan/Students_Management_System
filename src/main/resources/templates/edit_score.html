@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>Edit Score</title>
+</head>
+
+<body>
+
+    <div class="w-full h-full flex items-center justify-center p-6">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md relative">
+            <!-- Header with Back Arrow and Title -->
+            <div class="relative flex items-center justify-center mb-8">
+                <a th:href="@{/score}" class="absolute left-0 text-black text-2xl">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <h2 class="text-2xl font-bold">Edit Score</h2>
+            </div>
+
+            <h3 class="text-xl font-bold text-center mb-6">Update Score Details</h3>
+
+            <!-- Form submitting to update endpoint -->
+            <form th:action="@{/score/edit/{id}(id=${score.id})}" th:object="${score}" method="post" class="space-y-6">
+
+                <div th:if="${error}" class="bg-red-100 text-red-700 p-3 rounded mb-4" th:text="${error}"></div>
+
+                <!-- Pre-fill studentId -->
+                <div>
+                    <label class="block text-sm font-bold mb-1">Student ID <span class="text-red-500">*</span></label>
+                    <input type="text" name="studentId" th:value="${score.student.studentId}"
+                        placeholder="Enter student id" required
+                        class="w-full p-4 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
+
+                <!-- Subject Input -->
+                <div>
+                    <label class="block text-sm font-bold mb-1">Subject <span class="text-red-500">*</span></label>
+                    <input type="text" th:field="*{subject}" placeholder="Enter subject name" required
+                        class="w-full p-4 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700 placeholder-gray-400">
+                </div>
+
+                <!-- Score Input -->
+                <div>
+                    <label class="block text-sm font-bold mb-1">Score (0-100) <span
+                            class="text-red-500">*</span></label>
+                    <input type="number" th:field="*{score}" placeholder="Enter score" required min="0" max="100"
+                        class="w-full p-4 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700 placeholder-gray-400">
+                </div>
+
+                <!-- Grade Letter Input -->
+                <div>
+                    <label class="block text-sm font-bold mb-1">Grade Letter <span class="text-red-500">*</span></label>
+                    <input type="text" th:field="*{gradeLetter}" placeholder="Ex: A, B+, F" required
+                        class="w-full p-4 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700 placeholder-gray-400">
+                </div>
+
+                <!-- Semester Input -->
+                <div>
+                    <label class="block text-sm font-bold mb-1">Semester <span class="text-red-500">*</span></label>
+                    <select th:field="*{semester}" required
+                        class="w-full p-4 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700 placeholder-gray-400">
+                        <option value="">Select Semester</option>
+                        <option value="Semester 1">Semester 1</option>
+                        <option value="Semester 2">Semester 2</option>
+                        <option value="Semester 3">Semester 3</option>
+                        <option value="Semester 4">Semester 4</option>
+                        <option value="Semester 5">Semester 5</option>
+                        <option value="Semester 6">Semester 6</option>
+                        <option value="Semester 7">Semester 7</option>
+                        <option value="Semester 8">Semester 8</option>
+                    </select>
+                </div>
+
+                <!-- Update Button -->
+                <button type="submit"
+                    class="w-full bg-blue-500 text-white py-3 rounded-lg font-bold hover:bg-blue-600 transition shadow-md">
+                    Update
+                </button>
+            </form>
+        </div>
+    </div>
+
+</body>
+
+</html>

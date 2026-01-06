@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>Add Student Score</title>
+</head>
+
+<body>
+
+    <div class="w-full h-full flex flex-col items-center justify-center p-6">
+
+        <div class="w-full max-w-lg relative">
+
+            <!-- Header -->
+            <div class="mb-8 relative flex items-center justify-center">
+                <a th:href="@{/score}" class="absolute left-0 text-gray-800 hover:text-gray-600 transition text-2xl">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <h2 class="text-3xl font-bold text-center">Add Student Score</h2>
+            </div>
+
+            <!-- Form Container -->
+            <form th:action="@{/score/find-student}" method="post" class="w-full space-y-6">
+
+                <!-- Error Message -->
+                <div th:if="${error}"
+                    class="bg-red-100 text-red-700 p-3 rounded-lg text-sm font-bold text-center border border-red-200">
+                    <i class="fas fa-exclamation-circle mr-2"></i> <span th:text="${error}">Error message</span>
+                </div>
+
+                <!-- Student ID Input -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-gray-800">Student ID <span
+                            class="text-red-500">*</span></label>
+                    <input type="text" name="studentId" placeholder="Enter student ID" required
+                        class="w-full p-4 bg-blue-50 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700 placeholder-gray-400 text-sm">
+                </div>
+
+                <!-- Year Input -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-gray-800">Select <span
+                            class="text-red-500">*</span></label>
+                    <select name="year" required
+                        class="w-full p-4 bg-blue-50 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700 text-sm appearance-none">
+                        <option value="1">Year 1</option>
+                        <option value="2">Year 2</option>
+                        <option value="3">Year 3</option>
+                        <option value="4">Year 4</option>
+                    </select>
+                </div>
+
+                <!-- Semester Input -->
+                <div class="space-y-2">
+                    <select name="semester"
+                        class="w-full p-4 bg-blue-50 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700 text-sm appearance-none">
+                        <option value="Semester 1">Semester 1</option>
+                        <option value="Semester 2">Semester 2</option>
+                    </select>
+                </div>
+
+
+                <!-- Next Button -->
+                <button type="submit"
+                    class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg font-bold shadow-lg transition transform active:scale-95 mt-8">
+                    Next
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,120 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>Teacher Detail</title>
+</head>
+
+<body>
+    <div class="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-md">
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-bold text-gray-800">Teacher Detail</h2>
+            <a th:href="@{/teachers}" class="text-gray-500 hover:text-gray-700 transition">
+                <i class="fas fa-times text-xl"></i>
+            </a>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-gradient-to-br from-cyan-500 to-blue-500 rounded-xl p-6 text-white shadow-lg">
+                <div class="text-cyan-100 text-sm font-medium mb-1 uppercase tracking-wide">Total Students</div>
+                <div class="text-4xl font-bold" th:text="${totalStudentsTaught}"></div>
+                <div class="text-cyan-100 text-xs mt-2 opacity-80">Across all classes</div>
+            </div>
+            <div class="bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl p-6 text-white shadow-lg">
+                <div class="text-purple-100 text-sm font-medium mb-1 uppercase tracking-wide">Subjects Taught</div>
+                <div class="text-4xl font-bold" th:text="${totalSubjects}"></div>
+                <div class="text-purple-100 text-xs mt-2 opacity-80">Active courses</div>
+            </div>
+            <div class="bg-white rounded-xl p-6 border border-gray-200 shadow-sm flex flex-col justify-center">
+                <div class="text-gray-500 text-sm font-medium mb-1 uppercase tracking-wide">Status</div>
+                <div class="text-2xl font-bold text-green-600">Active</div>
+                <div class="text-gray-400 text-xs mt-1">Faculty Member</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <!-- ID -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Teacher ID</label>
+                <div class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 text-gray-800">
+                    <span th:text="${teacher.id}"></span>
+                </div>
+            </div>
+
+            <!-- Username -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                <div class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 text-gray-800">
+                    <span th:text="${teacher.username}"></span>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                <div class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 text-gray-800">
+                    <span th:text="${teacher.email}"></span>
+                </div>
+            </div>
+
+            <!-- Role -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                <div class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 text-gray-800">
+                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-700"
+                        th:text="${teacher.role}">TEACHER</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subjects List -->
+        <div th:if="${not #lists.isEmpty(subjects)}">
+            <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Subjects Taught</h3>
+            <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+                <table class="w-full text-sm text-left text-gray-500">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3">Subject Name</th>
+                            <th class="px-4 py-3">Code</th>
+                            <th class="px-4 py-3">Year</th>
+                            <th class="px-4 py-3">Semester</th>
+                            <th class="px-4 py-3">Class Size</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="subject : ${subjects}" class="bg-white border-b hover:bg-gray-50">
+                            <td class="px-4 py-3 font-medium text-gray-900">
+                                <a th:href="@{/students(subjectId=${subject.id})}"
+                                    class="text-blue-600 hover:text-blue-800 hover:underline"
+                                    th:text="${subject.name}"></a>
+                            </td>
+                            <td class="px-4 py-3" th:text="${subject.code}"></td>
+                            <td class="px-4 py-3">
+                                <span
+                                    th:text="${subject.year.startsWith('Year') ? subject.year : 'Year ' + subject.year}"></span>
+                            </td>
+                            <td class="px-4 py-3" th:text="${subject.semester}"></td>
+                            <td class="px-4 py-3">
+                                <span class="px-2 py-1 text-xs font-bold bg-green-100 text-green-700 rounded-full"
+                                    th:text="${subjectStudentCounts.get(subject.id) + ' Students'}"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div th:if="${#lists.isEmpty(subjects)}" class="p-4 rounded-lg bg-yellow-50 text-yellow-700 text-sm">
+            No subjects assigned to this teacher.
+        </div>
+
+        <div class="pt-8 flex justify-end gap-3 border-t border-gray-100 mt-6">
+            <a th:href="@{/teachers/edit/{id}(id=${teacher.id})}"
+                class="px-6 py-2.5 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition shadow-sm flex items-center gap-2">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+        </div>
+    </div>
+</body>
+
+</html>

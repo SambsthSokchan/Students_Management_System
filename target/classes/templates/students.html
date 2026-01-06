@@ -1,0 +1,310 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>List Students</title>
+</head>
+
+<body>
+    <div class="w-full">
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden">
+            <main class="flex-1 p-6 overflow-auto">
+                <div class="h-full flex flex-col">
+
+                    <!-- ADMIN VIEW -->
+                    <div sec:authorize="hasAnyRole('ADMIN', 'TEACHER')" class="flex flex-col h-full">
+
+                        <!-- Header -->
+                        <div class="flex justify-between items-center mb-6">
+                            <!-- Standard Header -->
+                            <div th:if="${subject == null}">
+                                <h2 class="text-3xl font-bold text-gray-800"
+                                    th:text="${pageTitle != null ? pageTitle : 'All Student List'}">All Student List
+                                </h2>
+                                <p class="text-gray-500 mt-1">Manage and view all enrolled students</p>
+                            </div>
+
+                            <!-- Subject Context Header -->
+                            <div th:if="${subject != null}">
+                                <div class="flex items-center gap-4">
+                                    <a th:href="@{/subjects}"
+                                        class="text-gray-500 hover:text-blue-600 transition bg-white p-2 rounded-full shadow-sm hover:shadow-md">
+                                        <i class="fas fa-arrow-left text-xl"></i>
+                                    </a>
+                                    <div>
+                                        <h2 class="text-3xl font-bold text-gray-800">
+                                            <span th:text="${subject.name}">Java</span>
+                                        </h2>
+                                        <p class="text-gray-500 mt-1 flex items-center gap-2">
+                                            <span class="font-bold">Teacher:</span> <span
+                                                th:text="${subject.teacherName}">Name</span>
+                                            <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
+                                            <span th:text="${subject.semester}">Semester 1</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="flex items-center gap-4">
+                                <!-- Show Class Size Badge if filtered -->
+                                <div th:if="${subject != null}"
+                                    class="bg-blue-100 text-blue-800 px-4 py-2 rounded-lg font-bold shadow-sm border border-blue-200">
+                                    Class Size: <span th:text="${studentCount}">0</span>
+                                </div>
+
+                                <a sec:authorize="hasRole('ADMIN')" th:href="@{/students/create}"
+                                    class="bg-green-500 text-white px-6 py-2 rounded-lg font-bold hover:bg-green-600 transition flex items-center gap-2 shadow-md transform hover:scale-105">
+                                    <i class="fas fa-plus"></i> Add Students
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Alerts -->
+                        <div th:if="${success}"
+                            class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-r shadow-sm"
+                            th:text="${success}"></div>
+                        <div th:if="${error}"
+                            class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r shadow-sm"
+                            th:text="${error}"></div>
+
+                        <!-- Stats Dashboard (Only on main list) -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" th:if="${subject == null}">
+                            <div
+                                class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 text-white shadow-lg border border-blue-400/20">
+                                <div class="text-blue-100 text-sm font-medium mb-1 uppercase tracking-wide">Total
+                                    Students</div>
+                                <div class="text-4xl font-bold" th:text="${totalStudents}"></div>
+                                <div class="text-blue-100 text-xs mt-2 opacity-80">Enrolled</div>
+                            </div>
+                            <div
+                                class="bg-gradient-to-br from-cyan-400 to-cyan-500 rounded-xl p-6 text-white shadow-lg border border-cyan-400/20">
+                                <div class="text-cyan-100 text-sm font-medium mb-1 uppercase tracking-wide">Male
+                                    Students</div>
+                                <div class="text-4xl font-bold" th:text="${maleStudents}"></div>
+                                <div class="text-cyan-100 text-xs mt-2 opacity-80">Demographics</div>
+                            </div>
+                            <div
+                                class="bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl p-6 text-white shadow-lg border border-pink-400/20">
+                                <div class="text-pink-100 text-sm font-medium mb-1 uppercase tracking-wide">Female
+                                    Students</div>
+                                <div class="text-4xl font-bold" th:text="${femaleStudents}"></div>
+                                <div class="text-pink-100 text-xs mt-2 opacity-80">Demographics</div>
+                            </div>
+                        </div>
+
+                        <!-- Content Card (Search + Table) -->
+                        <div
+                            class="bg-white border text-center border-gray-200 rounded-xl shadow-sm flex flex-col overflow-hidden">
+
+                            <!-- Card Toolbar (Search) -->
+                            <div class="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                                <div class="text-gray-500 font-bold text-sm uppercase tracking-wide">Student Directory
+                                </div>
+                                <!-- Search Bar -->
+                                <form action="/students" method="get" class="relative max-w-md w-full ml-auto">
+                                    <button type="submit"
+                                        class="absolute inset-y-0 left-0 pl-3 flex items-center bg-transparent border-none cursor-pointer">
+                                        <i class="fas fa-search text-gray-400 hover:text-blue-500 transition"></i>
+                                    </button>
+                                    <input type="text" name="keyword" th:value="${keyword}"
+                                        placeholder="Search by Name or ID..."
+                                        class="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-100 focus:border-blue-300 focus:outline-none placeholder-gray-400 text-sm transition shadow-sm">
+                                </form>
+                            </div>
+
+                            <!-- Table -->
+                            <div class="overflow-auto">
+                                <table class="w-full text-center border-collapse">
+                                    <thead class="bg-gray-50 border-b border-gray-200">
+                                        <tr class="text-sm font-semibold text-gray-600 uppercase tracking-wider">
+                                            <th class="p-4 border-r border-gray-200 w-16">No.</th>
+                                            <th class="p-4 border-r border-gray-200">ID</th>
+                                            <th class="p-4 border-r border-gray-200">Full Name</th>
+                                            <th class="p-4 border-r border-gray-200">Gender</th>
+                                            <th class="p-4 border-r border-gray-200">Birth Date</th>
+                                            <th class="p-4 border-r border-gray-200">Gmail</th>
+                                            <th class="p-4 border-r border-gray-200">Year</th>
+                                            <th class="p-4 border-r border-gray-200">Semester</th>
+                                            <th sec:authorize="hasRole('ADMIN')" class="p-4">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-sm text-gray-700 divide-y divide-gray-100">
+                                        <tr th:each="student, iterStat : ${students.content}"
+                                            class="hover:bg-blue-50/50 transition">
+                                            <td class="p-4 border-r border-gray-100 font-medium text-gray-500"
+                                                th:text="${(students.number * students.size) + iterStat.count}"></td>
+                                            <td class="p-4 border-r border-gray-100 font-mono text-xs font-bold text-gray-600"
+                                                th:text="${student.studentId}"></td>
+                                            <td class="p-4 border-r border-gray-100">
+                                                <a th:href="@{/students/detail/{id}(id=${student.id})}"
+                                                    class="font-bold text-blue-600 hover:text-blue-800 hover:underline transition">
+                                                    <span
+                                                        th:text="${student.firstName + ' ' + student.lastName}"></span>
+                                                </a>
+                                            </td>
+                                            <td class="p-4 border-r border-gray-100">
+                                                <span
+                                                    th:class="${student.gender == 'Male' ? 'text-blue-600 bg-blue-50 px-2 py-1 rounded text-xs font-bold' : 'text-pink-600 bg-pink-50 px-2 py-1 rounded text-xs font-bold'}"
+                                                    th:text="${student.gender}"></span>
+                                            </td>
+                                            <td class="p-4 border-r border-gray-100" th:text="${student.birthDate}">
+                                            </td>
+                                            <td class="p-4 border-r border-gray-100 text-gray-500"
+                                                th:text="${student.email}"></td>
+                                            <td class="p-4 border-r border-gray-100 font-bold text-gray-500"
+                                                th:text="${student.year}"></td>
+                                            <td class="p-4 border-r border-gray-100 font-bold text-gray-500"
+                                                th:text="${student.semester}"></td>
+                                            <td sec:authorize="hasRole('ADMIN')" class="p-4">
+                                                <div class="flex justify-center gap-2">
+                                                    <a th:href="@{/students/edit/{id}(id=${student.id})}"
+                                                        class="text-blue-500 hover:text-blue-600 transition bg-blue-50 hover:bg-blue-100 p-2 rounded-full w-8 h-8 flex items-center justify-center"
+                                                        title="Edit">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <form th:action="@{/students/delete/{id}(id=${student.id})}"
+                                                        method="post"
+                                                        onsubmit="return confirm('Are you sure you want to delete this student?');"
+                                                        class="inline-block">
+                                                        <button type="submit"
+                                                            class="text-red-500 hover:text-red-600 transition bg-red-50 hover:bg-red-100 p-2 rounded-full w-8 h-8 flex items-center justify-center"
+                                                            title="Delete">
+                                                            <i class="fas fa-trash-alt"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${students.empty}" class="bg-gray-50">
+                                            <td colspan="9" class="p-8 text-center text-gray-500">
+                                                <i class="fas fa-user-slash text-3xl mb-3 text-gray-300 block"></i>
+                                                No students found.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Pagination -->
+                            <div th:if="${students.totalPages > 1}"
+                                class="flex justify-center p-4 border-t border-gray-100 bg-gray-50">
+                                <nav class="flex items-center gap-2">
+                                    <a th:href="@{/students(page=${students.number - 1}, keyword=${keyword})}"
+                                        th:if="${students.hasPrevious()}"
+                                        class="px-3 py-1 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 shadow-sm transition">
+                                        Previous
+                                    </a>
+                                    <span th:unless="${students.hasPrevious()}"
+                                        class="px-3 py-1 rounded-md bg-gray-100 border border-gray-200 text-gray-400 cursor-not-allowed">
+                                        Previous
+                                    </span>
+
+                                    <div class="flex gap-1">
+                                        <a th:each="i : ${#numbers.sequence(0, students.totalPages - 1)}"
+                                            th:href="@{/students(page=${i}, keyword=${keyword})}" th:text="${i + 1}"
+                                            class="px-3 py-1 rounded-md border text-sm font-medium transition"
+                                            th:classappend="${i == students.number} ? 'bg-blue-600 text-white border-blue-600 shadow-md' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50 shadow-sm'">
+                                        </a>
+                                    </div>
+
+                                    <a th:href="@{/students(page=${students.number + 1}, keyword=${keyword})}"
+                                        th:if="${students.hasNext()}"
+                                        class="px-3 py-1 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 shadow-sm transition">
+                                        Next
+                                    </a>
+                                    <span th:unless="${students.hasNext()}"
+                                        class="px-3 py-1 rounded-md bg-gray-100 border border-gray-200 text-gray-400 cursor-not-allowed">
+                                        Next
+                                    </span>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- USER VIEW: Profile Card (Unaffected by main refactor, just clean container) -->
+                    <div sec:authorize="!hasAnyRole('ADMIN', 'TEACHER')" class="w-full">
+                        <div class="flex items-center justify-between mb-8">
+                            <div>
+                                <h2 class="text-3xl font-bold text-gray-800">My Profile</h2>
+                                <p class="text-gray-500 mt-1">View your personal information</p>
+                            </div>
+                        </div>
+
+                        <!-- If Student Found -->
+                        <div th:if="${not students.empty}" th:with="student=${students.content[0]}"
+                            class="bg-white rounded-xl border border-gray-200 shadow-sm p-10 min-h-[500px]">
+
+                            <div class="grid grid-cols-2 gap-8">
+                                <div class="space-y-2">
+                                    <p class="text-gray-400 text-sm font-bold uppercase">Student ID</p>
+                                    <p class="text-lg font-semibold text-gray-800" th:text="${student.studentId}">
+                                        20250001</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <p class="text-gray-400 text-sm font-bold uppercase">Full Name</p>
+                                    <p class="text-lg font-semibold text-gray-800" th:text="${student.fullName}">John
+                                        Doe</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <p class="text-gray-400 text-sm font-bold uppercase">Gender</p>
+                                    <p class="text-lg font-semibold text-gray-800" th:text="${student.gender}">Male</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <p class="text-gray-400 text-sm font-bold uppercase">Birth Date</p>
+                                    <p class="text-lg font-semibold text-gray-800" th:text="${student.birthDate}">
+                                        2000-01-01</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <p class="text-gray-400 text-sm font-bold uppercase">Email Address</p>
+                                    <p class="text-lg font-semibold text-gray-800" th:text="${student.email}">
+                                        test1@university.edu</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <p class="text-gray-400 text-sm font-bold uppercase">Department</p>
+                                    <p class="text-lg font-semibold text-gray-800" th:text="${student.department}">IT
+                                        Management</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <p class="text-gray-400 text-sm font-bold uppercase">Year</p>
+                                    <p class="text-lg font-semibold text-gray-800" th:text="'Year ' + ${student.year}">
+                                        Year 1</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <p class="text-gray-400 text-sm font-bold uppercase">Semester</p>
+                                    <p class="text-lg font-semibold text-gray-800"
+                                        th:text="'Semester ' + ${student.semester}">Semester 1</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <p class="text-gray-400 text-sm font-bold uppercase">Subjects</p>
+                                    <p class="text-lg font-semibold text-gray-800"
+                                        th:text="${subjectCount} + ' Subjects'">5 Subjects</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <p class="text-gray-400 text-sm font-bold uppercase">Status</p>
+                                    <span class="px-3 py-1 rounded-full text-sm font-bold"
+                                        th:classappend="${student.status == 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}"
+                                        th:text="${student.status}">Active</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- If No Student Found -->
+                        <div th:if="${students.empty}"
+                            class="text-center py-12 bg-red-50 rounded-xl border border-red-100">
+                            <i class="fas fa-exclamation-circle text-4xl text-red-400 mb-4"></i>
+                            <h3 class="text-lg font-bold text-red-600">No Student Record Found</h3>
+                            <p class="text-gray-600 mt-2">Your user account is not linked to any student record.</p>
+                            <p class="text-gray-500 text-sm mt-1">Please contact your administrator to verify your email
+                                address.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>Subject Attendance History</title>
+</head>
+
+<body>
+    <!-- Main Wrapper to break out of layout padding -->
+    <div class="-m-8 h-[calc(100%+4rem)] flex flex-col rounded-3xl overflow-hidden bg-white">
+
+        <!-- Tabs -->
+        <div sec:authorize="hasRole('ADMIN')"
+            class="flex w-full text-center font-bold text-lg bg-blue-300 border-b border-blue-400 shrink-0">
+            <a th:href="@{/attendance(year=1)}" class="flex-1 py-4 transition-colors duration-200"
+                th:classappend="${subject.year == '1'} ? 'bg-blue-400 border-b-4 border-blue-700 text-white' : 'bg-blue-300 hover:bg-blue-300 text-black'">
+                Year1
+            </a>
+            <a th:href="@{/attendance(year=2)}" class="flex-1 py-4 transition-colors duration-200"
+                th:classappend="${subject.year == '2'} ? 'bg-blue-400 border-b-4 border-blue-700 text-white' : 'bg-blue-300 hover:bg-blue-300 text-black'">
+                Year2
+            </a>
+            <a th:href="@{/attendance(year=3)}" class="flex-1 py-4 transition-colors duration-200"
+                th:classappend="${subject.year == '3'} ? 'bg-blue-400 border-b-4 border-blue-700 text-white' : 'bg-blue-300 hover:bg-blue-300 text-black'">
+                Year3
+            </a>
+            <a th:href="@{/attendance(year=4)}" class="flex-1 py-4 transition-colors duration-200"
+                th:classappend="${subject.year == '4'} ? 'bg-blue-400 border-b-4 border-blue-700 text-white' : 'bg-blue-300 hover:bg-blue-300 text-black'">
+                Year4
+            </a>
+        </div>
+
+        <!-- Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+
+            <!-- Inner Card Header -->
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0">
+                <div class="flex items-center gap-4">
+                    <a th:href="@{/attendance(year=${subject.year})}" class="text-black hover:text-gray-600 transition">
+                        <i class="fas fa-arrow-left text-2xl"></i>
+                    </a>
+                    <div class="text-center sm:text-left">
+                        <h2 class="text-xl font-bold">Subject: <span class="font-normal"
+                                th:text="${subject.name}">Java</span></h2>
+                        <p class="text-sm font-bold text-gray-800">Teacher: <span class="font-normal"
+                                th:text="${subject.teacherName}">Sreng Vichet</span></p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <span sec:authorize="hasRole('ADMIN')"
+                        class="text-sm font-bold bg-blue-100 text-blue-800 px-3 py-1 rounded-full">
+                        Class Size: <span th:text="${studentCount}">0</span>
+                    </span>
+                    <span sec:authorize="hasRole('ADMIN')"
+                        class="text-sm font-bold bg-purple-100 text-purple-800 px-3 py-1 rounded-full">
+                        Total Attendance Entries: <span th:text="${attendances.size()}">0</span>
+                    </span>
+                    <span class="text-sm font-bold bg-gray-100 text-gray-800 px-3 py-1 rounded-full"
+                        th:text="${subject.semester}">Semester 1</span>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/attendance/subject/{id}/take(id=${subject.id})}"
+                        class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2 shadow-md transition">
+                        <i class="fas fa-plus"></i> Add Attendance
+                    </a>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div th:if="${success}" class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 m-4"
+                role="alert">
+                <p class="font-bold">Success</p>
+                <p th:text="${success}"></p>
+            </div>
+            <div th:if="${error}" class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 m-4" role="alert">
+                <p class="font-bold">Error</p>
+                <p th:text="${error}"></p>
+            </div>
+
+            <!-- Table and Pagination Fragment -->
+            <div th:fragment="attendanceTable" id="attendanceTableContainer"
+                class="flex-1 flex flex-col overflow-hidden">
+                <div class="flex-1 overflow-auto p-0">
+                    <table class="w-full text-center border-collapse">
+                        <thead class="bg-gray-100 sticky top-0 shadow-sm z-10 w-full">
+                            <tr>
+                                <th class="p-4 border-b border-gray-200 text-sm font-bold text-gray-600">Date</th>
+                                <th class="p-4 border-b border-gray-200 text-sm font-bold text-gray-600">No.</th>
+                                <th class="p-4 border-b border-gray-200 text-sm font-bold text-gray-600">Student ID</th>
+                                <th class="p-4 border-b border-gray-200 text-sm font-bold text-gray-600">First Name</th>
+                                <th class="p-4 border-b border-gray-200 text-sm font-bold text-gray-600">Last Name</th>
+                                <th class="p-4 border-b border-gray-200 text-sm font-bold text-gray-600">Gender</th>
+                                <th class="p-4 border-b border-gray-200 text-sm font-bold text-gray-600 w-32">Attendance
+                                </th>
+                                <th sec:authorize="hasRole('ADMIN')"
+                                    class="p-4 border-b border-gray-200 text-sm font-bold text-gray-600 w-24">Others
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white">
+                            <tr th:each="record, iterStat : ${attendances}"
+                                class="hover:bg-blue-50 transition border-b border-gray-100 last:border-0">
+                                <td class="p-3 text-sm text-gray-700"
+                                    th:text="${#temporals.format(record.date, 'dd/MM/yyyy')}"></td>
+                                <td class="p-3 text-sm text-gray-700" th:text="${iterStat.count}"></td>
+                                <td class="p-3 text-sm text-gray-700" th:text="${record.student.studentId}"></td>
+                                <td class="p-3 text-sm text-gray-700" th:text="${record.student.firstName}"></td>
+                                <td class="p-3 text-sm text-gray-700" th:text="${record.student.lastName}"></td>
+                                <td class="p-3 text-sm text-gray-700" th:text="${record.student.gender}"></td>
+                                <td class="p-3">
+                                    <span th:text="${record.status}"
+                                        th:classappend="${record.status == 'Present' ? 'text-green-600 bg-green-100 px-2 py-1 rounded-full text-xs' : (record.status == 'Absent' ? 'text-red-600 bg-red-100 px-2 py-1 rounded-full text-xs' : 'text-yellow-600 bg-yellow-100 px-2 py-1 rounded-full text-xs')}"
+                                        class="font-bold uppercase tracking-wide"></span>
+                                </td>
+                                <td sec:authorize="hasRole('ADMIN')" class="p-3">
+                                    <div class="flex justify-center gap-3">
+                                        <a th:href="@{/attendance/edit/{id}(id=${record.id})}"
+                                            class="text-blue-500 hover:text-blue-700 transition" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form
+                                            th:action="@{/attendance/subject/{subjectId}/delete/{id}(subjectId=${subject.id}, id=${record.id})}"
+                                            method="post" class="inline-block"
+                                            onsubmit="return confirm('Are you sure you want to delete this attendance record?');">
+                                            <button type="submit" class="text-red-500 hover:text-red-700 transition"
+                                                title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Empty State -->
+                            <tr th:if="${#lists.isEmpty(attendances)}">
+                                <td colspan="7"
+                                    class="p-12 text-center text-gray-500 flex flex-col items-center justify-center">
+                                    <i class="fas fa-clipboard-list text-4xl mb-4 text-gray-300"></i>
+                                    <span class="text-lg">No attendance records found yet.</span>
+                                    <span class="text-sm mt-1" sec:authorize="hasRole('ADMIN')">Click "Add Attendance"
+                                        to
+                                        start tracking.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Controls -->
+                <div class="p-4 border-t border-gray-100 flex justify-between items-center bg-gray-50 flex-none"
+                    th:if="${totalPages > 0}">
+                    <div class="text-sm text-gray-600">
+                        Showing <span class="font-bold" th:text="${currentPage * pageSize + 1}">1</span> to
+                        <span class="font-bold"
+                            th:text="${T(java.lang.Math).min((currentPage + 1) * pageSize, totalItems)}">10</span>
+                        of <span class="font-bold" th:text="${totalItems}">20</span> entries
+                    </div>
+                    <div class="flex gap-2">
+                        <a th:href="@{/attendance/subject/{id}(id=${subject.id}, page=${currentPage - 1}, size=${pageSize})}"
+                            th:classappend="${currentPage == 0} ? 'pointer-events-none opacity-50 bg-gray-100 text-gray-400' : 'bg-white hover:bg-gray-100 text-gray-700'"
+                            class="pagination-link px-4 py-2 border border-gray-300 rounded-md text-sm font-medium transition shadow-sm">
+                            Previous
+                        </a>
+
+                        <!-- Page Numbers (Simplified: Current Page only for now, can be expanded) -->
+                        <span
+                            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-bold bg-blue-50 text-blue-600 shadow-inner"
+                            th:text="${currentPage + 1}">1</span>
+
+                        <a th:href="@{/attendance/subject/{id}(id=${subject.id}, page=${currentPage + 1}, size=${pageSize})}"
+                            th:classappend="${currentPage + 1 >= totalPages} ? 'pointer-events-none opacity-50 bg-gray-100 text-gray-400' : 'bg-white hover:bg-gray-100 text-gray-700'"
+                            class="pagination-link px-4 py-2 border border-gray-300 rounded-md text-sm font-medium transition shadow-sm">
+                            Next
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.body.addEventListener('click', function (e) {
+                if (e.target.closest('.pagination-link')) {
+                    e.preventDefault();
+                    const link = e.target.closest('.pagination-link');
+                    if (link.dataset.disabled === 'true') return;
+
+                    const url = link.href;
+
+                    // Simple loading state
+                    const container = document.getElementById('attendanceTableContainer');
+                    if (container) container.style.opacity = '0.5';
+
+                    fetch(url, {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                        .then(response => response.text())
+                        .then(html => {
+                            const newElement = document.createElement('div');
+                            newElement.innerHTML = html;
+                            // Assuming the returned HTML is the fragment div itself or contains it
+                            // Since we use Thyeleaf fragment return, likely it returns the div with th:fragment
+
+                            // We replace the container content with the new content
+                            if (container && newElement.querySelector('#attendanceTableContainer')) {
+                                // If the response is the full page (fallback) or contains the ID
+                                container.replaceWith(newElement.querySelector('#attendanceTableContainer'));
+                            } else if (container) {
+                                // If response is just the inner content or the fragment root without proper parsing
+                                // Ideally the controller returns exactly the fragment
+                                container.outerHTML = html;
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            // Fallback to normal navigation
+                            window.location.href = url;
+                        });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

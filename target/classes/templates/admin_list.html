@@ -1,0 +1,126 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>List Admins</title>
+</head>
+
+<body>
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden">
+        <main class="flex-1 p-6 overflow-auto">
+            <div class="h-full flex flex-col">
+
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800">All Admins</h2>
+                        <p class="text-gray-500 mt-1">Manage system administrators</p>
+                    </div>
+
+                    <!-- Create Button -->
+                    <a th:href="@{/admins/create}"
+                        class="bg-green-500 text-white px-6 py-2 rounded-lg font-bold hover:bg-green-600 transition flex items-center gap-2 shadow-md transform hover:scale-105">
+                        <i class="fas fa-plus"></i> Add Admin
+                    </a>
+                </div>
+
+                <!-- Alerts -->
+                <div th:if="${param.success}"
+                    class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-r shadow-sm"
+                    th:text="${param.success}"></div>
+
+                <!-- Stats Dashboard -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div
+                        class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-6 text-white shadow-lg border border-red-400/20">
+                        <div class="text-red-100 text-sm font-medium mb-1 uppercase tracking-wide">Total Admins</div>
+                        <div class="text-4xl font-bold" th:text="${totalAdmins}"></div>
+                        <div class="text-red-100 text-xs mt-2 opacity-80">System Access</div>
+                    </div>
+                    <div
+                        class="bg-gradient-to-br from-purple-400 to-purple-500 rounded-xl p-6 text-white shadow-lg border border-purple-400/20">
+                        <div class="text-purple-100 text-sm font-medium mb-1 uppercase tracking-wide">Total Teachers
+                        </div>
+                        <div class="text-4xl font-bold" th:text="${totalTeachers}"></div>
+                        <div class="text-purple-100 text-xs mt-2 opacity-80">Faculty Members</div>
+                    </div>
+                    <div
+                        class="bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl p-6 text-white shadow-lg border border-teal-400/20">
+                        <div class="text-teal-100 text-sm font-medium mb-1 uppercase tracking-wide">Total Students</div>
+                        <div class="text-4xl font-bold" th:text="${totalStudents}"></div>
+                        <div class="text-teal-100 text-xs mt-2 opacity-80">Enrolled Users</div>
+                    </div>
+                </div>
+
+                <!-- Content Card (Table) -->
+                <div
+                    class="bg-white border text-center border-gray-200 rounded-xl shadow-sm flex flex-col overflow-hidden">
+
+                    <!-- Card Toolbar -->
+                    <div class="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                        <div class="text-gray-500 font-bold text-sm uppercase tracking-wide">Admin Directory</div>
+                        <!-- Optional Search could go here -->
+                    </div>
+
+                    <!-- Table -->
+                    <div class="overflow-auto">
+                        <table class="w-full text-center border-collapse">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr class="text-sm font-semibold text-gray-600 uppercase tracking-wider">
+                                    <th class="p-4 border-r border-gray-200 w-16">No.</th>
+                                    <th class="p-4 border-r border-gray-200">ID</th>
+                                    <th class="p-4 border-r border-gray-200">Username</th>
+                                    <th class="p-4 border-r border-gray-200">Email</th>
+                                    <th class="p-4 border-r border-gray-200">Role</th>
+                                    <th class="p-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm text-gray-700 divide-y divide-gray-100">
+                                <tr th:each="admin, iterStat : ${admins}" class="hover:bg-red-50/50 transition">
+                                    <td class="p-4 border-r border-gray-100 font-medium text-gray-500"
+                                        th:text="${iterStat.count}"></td>
+                                    <td class="p-4 border-r border-gray-100 font-mono text-xs font-bold text-gray-600"
+                                        th:text="${admin.id}"></td>
+                                    <td class="p-4 border-r border-gray-100">
+                                        <a th:href="@{/admins/detail/{id}(id=${admin.id})}"
+                                            class="font-bold text-blue-600 hover:text-blue-800 hover:underline transition">
+                                            <span th:text="${admin.username}"></span>
+                                        </a>
+                                    </td>
+                                    <td class="p-4 border-r border-gray-100 text-gray-500" th:text="${admin.email}">
+                                    </td>
+                                    <td class="p-4 border-r border-gray-100">
+                                        <span class="px-3 py-1 text-xs font-bold rounded-full bg-red-100 text-red-700"
+                                            th:text="${admin.role}">ADMIN</span>
+                                    </td>
+                                    <td class="p-4 flex justify-center gap-2">
+                                        <a th:href="@{/admins/edit/{id}(id=${admin.id})}"
+                                            class="text-blue-500 hover:text-blue-600 transition bg-blue-50 hover:bg-blue-100 p-2 rounded-full w-8 h-8 flex items-center justify-center"
+                                            title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a th:href="@{/admins/delete/{id}(id=${admin.id})}"
+                                            class="text-red-500 hover:text-red-600 transition bg-red-50 hover:bg-red-100 p-2 rounded-full w-8 h-8 flex items-center justify-center"
+                                            title="Delete"
+                                            onclick="return confirm('Are you sure you want to delete this admin?');">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${admins.empty}">
+                                    <td colspan="6" class="p-8 text-center text-gray-500">
+                                        <i class="fas fa-user-shield text-3xl mb-3 text-gray-300 block"></i>
+                                        No admins found.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:fragment="layout(content)">
+
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <title>Student Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <div th:fragment="sidebar"
+        class="w-64 bg-blue-300 flex flex-col justify-between h-full text-blue-900 border-r border-blue-400 shadow-xl z-20">
+        <div>
+            <!-- User Profile -->
+            <a th:href="@{/profile}" class="block hover:bg-blue-400/50 transition duration-300 group">
+                <div class="flex flex-col items-center py-10 border-b border-blue-400/50">
+                    <div
+                        class="w-24 h-24 bg-blue-200 rounded-full mb-4 flex items-center justify-center text-4xl text-blue-500 overflow-hidden border-4 border-blue-100 shadow-inner group-hover:scale-105 transition duration-300">
+                        <i th:if="${currentUser == null || currentUser.profilePicture == null}" id="sidebarIcon"
+                            class="fas fa-user"></i>
+                        <img th:if="${currentUser != null && currentUser.profilePicture != null}"
+                            th:src="@{${currentUser.profilePicture}}" id="sidebarAvatar" alt="Avatar"
+                            class="w-full h-full object-cover">
+                        <img th:if="${currentUser == null || currentUser.profilePicture == null}" id="sidebarAvatar"
+                            class="w-full h-full object-cover hidden">
+                    </div>
+                    <h3 class="font-bold text-xl text-blue-900 tracking-wide" sec:authentication="name">Username</h3>
+                    <p class="text-xs font-bold text-blue-700 uppercase tracking-wider mt-1"
+                        th:text="${currentUser != null ? currentUser.role : 'USER'}">Role
+                    </p>
+                </div>
+            </a>
+
+            <!-- Navigation -->
+            <nav class="mt-4 px-3 space-y-2">
+                <div sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/dashboard}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'dashboard' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-home w-6 text-center"
+                                th:classappend="${activePage == 'dashboard' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Home</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'dashboard' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+
+                    <a th:href="@{/admins}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'admins' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-user-shield w-6 text-center"
+                                th:classappend="${activePage == 'admins' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Admins</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'admins' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+
+                    <a th:href="@{/teachers}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'teachers' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-chalkboard-teacher w-6 text-center"
+                                th:classappend="${activePage == 'teachers' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Teachers</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'teachers' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+
+                    <a th:href="@{/students}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'students_list' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-user-graduate w-6 text-center"
+                                th:classappend="${activePage == 'students_list' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Students</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'students_list' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+
+                    <a th:href="@{/subjects}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'subjects_list' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-book w-6 text-center"
+                                th:classappend="${activePage == 'subjects_list' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Subjects</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'subjects_list' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+
+                    <a th:href="@{/attendance}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'attendance' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-calendar-check w-6 text-center"
+                                th:classappend="${activePage == 'attendance' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Attendance</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'attendance' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+
+                    <a th:href="@{/score}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'score' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-star w-6 text-center"
+                                th:classappend="${activePage == 'score' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Scores</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'score' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+                </div>
+
+                <div sec:authorize="hasRole('TEACHER')">
+                    <a th:href="@{/students}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'students_list' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-user-graduate w-6 text-center"
+                                th:classappend="${activePage == 'students_list' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Student</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'students_list' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+
+                    <a th:href="@{/attendance}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'attendance' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-calendar-check w-6 text-center"
+                                th:classappend="${activePage == 'attendance' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Attendance</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'attendance' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+
+                    <a th:href="@{/score}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'score' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-star w-6 text-center"
+                                th:classappend="${activePage == 'score' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Score</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'score' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+                </div>
+
+                <div sec:authorize="hasRole('USER')">
+                    <a th:href="@{/students}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'students_list' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-info-circle w-6 text-center"
+                                th:classappend="${activePage == 'students_list' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Info</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'students_list' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+
+                    <a th:href="@{/attendance}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'attendance' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-calendar-check w-6 text-center"
+                                th:classappend="${activePage == 'attendance' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Attendance</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'attendance' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+
+                    <a th:href="@{/score}"
+                        class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-blue-500 hover:text-white"
+                        th:classappend="${activePage == 'score' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-blue-800'}">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-star w-6 text-center"
+                                th:classappend="${activePage == 'score' ? 'text-white' : 'text-blue-600 group-hover:text-white'}"></i>
+                            <span class="font-bold tracking-wide">Score</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full transition-all duration-300"
+                            th:classappend="${activePage == 'score' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-transparent'}">
+                        </div>
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Logout -->
+        <div class="p-6 border-t border-blue-400/30 bg-blue-300">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit"
+                    class="w-full py-3 bg-white/70 rounded-xl text-red-600 font-bold hover:bg-red-500 hover:text-white transition shadow-sm hover:shadow-lg transform hover:-translate-y-1">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Log out
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col bg-blue-300">
+        <!-- The background of the right side is also blue as per screenshots, 
+             containing the White Card -->
+
+
+
+        <!-- Content Area -->
+        <main class="flex-1 p-6 flex justify-center items-start overflow-auto">
+            <!-- Main Content Card -->
+            <div class="bg-white rounded-3xl shadow-xl p-8 relative overflow-hidden flex flex-col transition-all duration-300"
+                th:classappend="${activePage == 'profile' ? 'w-full max-w-3xl mx-auto h-auto' : 'flex-1'}">
+                <div th:replace="${content}"></div>
+            </div>
+        </main>
+    </div>
+
+</body>
+
+</html>

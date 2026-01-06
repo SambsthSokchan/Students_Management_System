@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>Subjects</title>
+</head>
+
+<body>
+    <div class="h-full flex flex-col">
+
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800">Subject List</h2>
+                <p class="text-gray-500 mt-1">Manage course catalog and teaching assignments</p>
+            </div>
+            <a th:href="@{/subjects/create}" sec:authorize="hasAnyRole('ADMIN', 'TEACHER')"
+                class="bg-green-500 text-white px-6 py-2 rounded-lg font-bold hover:bg-green-600 transition flex items-center gap-2 shadow-md transform hover:scale-105">
+                <i class="fas fa-plus"></i> Add subjects
+            </a>
+        </div>
+
+        <!-- Alerts -->
+        <div th:if="${success}" class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-r"
+            role="alert">
+            <p class="font-bold">Success</p>
+            <p th:text="${success}"></p>
+        </div>
+        <div th:if="${error}" class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r" role="alert">
+            <p class="font-bold">Error</p>
+            <p th:text="${error}"></p>
+        </div>
+
+        <!-- Subject Overview Dashboard -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div
+                class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 text-white shadow-lg border border-purple-400/20">
+                <div class="text-purple-100 text-sm font-medium mb-1 uppercase tracking-wide">Total Subjects
+                </div>
+                <div class="text-4xl font-bold" th:text="${totalSubjects}"></div>
+                <div class="text-purple-100 text-xs mt-2 opacity-80">Course Catalog</div>
+            </div>
+            <div
+                class="bg-gradient-to-br from-orange-400 to-orange-500 rounded-xl p-6 text-white shadow-lg border border-orange-400/20">
+                <div class="text-orange-100 text-sm font-medium mb-1 uppercase tracking-wide">Instructors</div>
+                <div class="text-4xl font-bold" th:text="${totalTeachers}"></div>
+                <div class="text-orange-100 text-xs mt-2 opacity-80">Teaching Staff</div>
+            </div>
+            <div
+                class="bg-gradient-to-br from-teal-400 to-teal-500 rounded-xl p-6 text-white shadow-lg border border-teal-400/20">
+                <div class="text-teal-100 text-sm font-medium mb-1 uppercase tracking-wide">Curriculum Scope
+                </div>
+                <div class="text-4xl font-bold">8 Semesters</div>
+                <div class="text-teal-100 text-xs mt-2 opacity-80">4 Year Program</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="mb-6">
+            <div
+                class="flex w-full text-center font-bold text-lg bg-gray-100 rounded-t-xl overflow-hidden border-b border-gray-200">
+                <a th:href="@{/subjects(year=1, semester=${selectedSemester})}"
+                    class="flex-1 py-3 transition-colors duration-200"
+                    th:classappend="${selectedYear == '1'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                    Year 1
+                </a>
+                <a th:href="@{/subjects(year=2, semester=${selectedSemester})}"
+                    class="flex-1 py-3 transition-colors duration-200"
+                    th:classappend="${selectedYear == '2'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                    Year 2
+                </a>
+                <a th:href="@{/subjects(year=3, semester=${selectedSemester})}"
+                    class="flex-1 py-3 transition-colors duration-200"
+                    th:classappend="${selectedYear == '3'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                    Year 3
+                </a>
+                <a th:href="@{/subjects(year=4, semester=${selectedSemester})}"
+                    class="flex-1 py-3 transition-colors duration-200"
+                    th:classappend="${selectedYear == '4'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                    Year 4
+                </a>
+            </div>
+
+            <!-- Container for Semester Tabs + Table -->
+            <div
+                class="bg-white border-x border-b border-gray-200 rounded-b-xl shadow-sm p-0 overflow-hidden flex flex-col items-stretch">
+
+                <!-- Semester Filter -->
+                <div class="flex justify-center gap-4 p-4 border-b border-gray-100 bg-gray-50/50">
+                    <a th:href="@{/subjects(year=${selectedYear}, semester='1')}"
+                        class="px-6 py-2 rounded-full font-bold transition-all shadow-sm"
+                        th:classappend="${selectedSemester == '1'} ? 'bg-blue-500 text-white' : 'bg-white text-gray-500 hover:bg-gray-100'">
+                        Semester 1
+                    </a>
+                    <a th:href="@{/subjects(year=${selectedYear}, semester='2')}"
+                        class="px-6 py-2 rounded-full font-bold transition-all shadow-sm ml-4"
+                        th:classappend="${selectedSemester == '2'} ? 'bg-blue-500 text-white' : 'bg-white text-gray-500 hover:bg-gray-100'">
+                        Semester 2
+                    </a>
+                </div>
+
+                <!-- Table -->
+                <div class="overflow-auto">
+                    <table class="w-full text-center border-collapse">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr class="text-sm font-semibold text-gray-600 uppercase tracking-wider">
+                                <th class="p-4 border-r border-gray-200 w-16">No.</th>
+                                <th class="p-4 border-r border-gray-200">Subject Name</th>
+                                <th class="p-4 border-r border-gray-200">Teacher name</th>
+                                <th class="p-4 border-r border-gray-200">Year</th>
+                                <th class="p-4 border-r border-gray-200">Semester</th>
+                                <th class="p-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm text-gray-700 divide-y divide-gray-100">
+                            <tr th:each="subject, iterStat : ${subjects.content}"
+                                class="hover:bg-blue-50/50 transition">
+                                <td class="p-4 border-r border-gray-100 font-medium text-gray-500"
+                                    th:text="${(subjects.number * subjects.size) + iterStat.count}"></td>
+                                <td class="p-4 border-r border-gray-100">
+                                    <a th:href="@{/students(subjectId=${subject.id})}"
+                                        class="font-bold text-blue-600 hover:text-blue-800 hover:underline transition"
+                                        th:text="${subject.name}">
+                                    </a>
+                                </td>
+                                <td class="p-4 border-r border-gray-100" th:text="${subject.teacherName}"></td>
+                                <td class="p-4 border-r border-gray-100 text-xs font-bold uppercase text-gray-500"
+                                    th:text="'Year ' + ${subject.year}"></td>
+                                <td class="p-4 border-r border-gray-100 text-xs font-bold uppercase text-gray-500"
+                                    th:text="${subject.semester}"></td>
+                                <td class="p-4">
+                                    <div class="flex justify-center gap-2">
+                                        <a th:href="@{/subjects/edit/{id}(id=${subject.id})}"
+                                            class="text-blue-500 hover:text-blue-600 transition bg-blue-50 hover:bg-blue-100 p-2 rounded-full w-8 h-8 flex items-center justify-center"
+                                            title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form th:action="@{/subjects/delete/{id}(id=${subject.id})}" method="post"
+                                            onsubmit="return confirm('Are you sure you want to delete this subject?');"
+                                            class="inline-block">
+                                            <button type="submit"
+                                                class="text-red-500 hover:text-red-600 transition bg-red-50 hover:bg-red-100 p-2 rounded-full w-8 h-8 flex items-center justify-center"
+                                                title="Delete">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Empty State -->
+                            <tr th:if="${subjects.empty}" class="border-b border-gray-200 bg-gray-50">
+                                <td colspan="6" class="p-8 text-center text-gray-500">
+                                    <i class="fas fa-folder-open text-3xl mb-3 text-gray-400 block"></i>
+                                    No subjects found.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div th:if="${subjects.totalPages > 1}"
+                    class="flex justify-center p-4 border-t border-gray-100 bg-gray-50/50">
+                    <nav class="flex items-center gap-2">
+                        <!-- Previous Link (Enabled) -->
+                        <a th:href="@{/subjects(page=${subjects.number - 1}, year=${selectedYear}, semester=${selectedSemester})}"
+                            th:if="${subjects.hasPrevious()}"
+                            class="px-3 py-1 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 shadow-sm transition">
+                            Previous
+                        </a>
+                        <!-- Previous Span (Disabled) -->
+                        <span th:unless="${subjects.hasPrevious()}"
+                            class="px-3 py-1 rounded-md bg-gray-100 border border-gray-200 text-gray-400 cursor-not-allowed">
+                            Previous
+                        </span>
+
+                        <!-- Page Numbers -->
+                        <div class="flex gap-1">
+                            <a th:each="i : ${#numbers.sequence(0, subjects.totalPages - 1)}"
+                                th:href="@{/subjects(page=${i}, year=${selectedYear}, semester=${selectedSemester})}"
+                                th:text="${i + 1}" class="px-3 py-1 rounded-md border text-sm font-medium transition"
+                                th:classappend="${i == subjects.number} ? 'bg-blue-600 text-white border-blue-600 shadow-md' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50 shadow-sm'">
+                            </a>
+                        </div>
+
+                        <!-- Next Link (Enabled) -->
+                        <a th:href="@{/subjects(page=${subjects.number + 1}, year=${selectedYear}, semester=${selectedSemester})}"
+                            th:if="${subjects.hasNext()}"
+                            class="px-3 py-1 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 shadow-sm transition">
+                            Next
+                        </a>
+                        <!-- Next Span (Disabled) -->
+                        <span th:unless="${subjects.hasNext()}"
+                            class="px-3 py-1 rounded-md bg-gray-100 border border-gray-200 text-gray-400 cursor-not-allowed">
+                            Next
+                        </span>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

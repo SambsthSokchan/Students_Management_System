@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>Edit Profile</title>
+</head>
+
+<body>
+
+    <div class="bg-white rounded-3xl shadow-xl w-full max-w-md p-8 relative mx-auto my-6">
+
+        <!-- Header with Back Arrow and Title -->
+        <div class="relative flex items-center justify-center mb-8">
+            <a th:href="@{/profile}" class="absolute left-0 text-black text-2xl">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h2 class="text-2xl font-bold">Edit Profile</h2>
+        </div>
+
+        <form th:action="@{/profile/edit}" method="post" enctype="multipart/form-data" class="space-y-6">
+
+            <div th:if="${error}" class="bg-red-100 text-red-700 p-3 rounded mb-4" th:text="${error}"></div>
+
+            <!-- Profile Picture Upload (Centered & Styled) -->
+            <div class="flex flex-col items-center mb-6">
+                <div class="relative group cursor-pointer" onclick="document.getElementById('fileInput').click()">
+                    <!-- Image Preview -->
+                    <div
+                        class="w-32 h-32 rounded-full overflow-hidden bg-gray-400 flex items-center justify-center relative shadow-inner">
+                        <!-- Fallback Icon (User Silhouette) -->
+                        <i th:if="${user.profilePicture == null}" class="fas fa-user text-6xl text-white"></i>
+
+                        <!-- Actual Image -->
+                        <img th:if="${user.profilePicture != null}" th:src="@{${user.profilePicture}}" id="previewImage"
+                            class="w-full h-full object-cover">
+                        <img th:if="${user.profilePicture == null}" id="previewImage"
+                            class="w-full h-full object-cover hidden">
+                    </div>
+
+                    <!-- Camera Icon Overlay -->
+                    <div
+                        class="absolute bottom-0 right-0 bg-[#FF5722] text-white p-2 rounded-full shadow-lg border-2 border-white flex items-center justify-center w-10 h-10 transform translate-x-1 translate-y-1">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                </div>
+                <input type="file" id="fileInput" name="profilePicture" accept="image/*" class="hidden"
+                    onchange="previewFile()">
+            </div>
+
+            <!-- Username (Read Only) -->
+            <div>
+                <label class="block text-sm font-bold mb-1">Username</label>
+                <input type="text" th:value="${user.username}" readonly
+                    class="w-full p-4 bg-gray-100 border border-gray-200 rounded-lg text-gray-500 cursor-not-allowed">
+            </div>
+
+            <!-- Email Input -->
+            <div>
+                <label class="block text-sm font-bold mb-1">Email <span class="text-red-500">*</span></label>
+                <input type="email" name="email" required th:value="${user.email}"
+                    class="w-full p-4 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700 placeholder-gray-400">
+            </div>
+
+            <script>
+                function previewFile() {
+                    const preview = document.getElementById('previewImage');
+                    const sidebarAvatar = document.getElementById('sidebarAvatar');
+                    const sidebarIcon = document.getElementById('sidebarIcon');
+
+                    const file = document.getElementById('fileInput').files[0];
+                    const reader = new FileReader();
+
+                    reader.onloadend = function () {
+                        // Update Main Preview
+                        preview.src = reader.result;
+                        preview.classList.remove('hidden');
+
+                        // Update Sidebar Preview
+                        if (sidebarAvatar) {
+                            sidebarAvatar.src = reader.result;
+                            sidebarAvatar.classList.remove('hidden');
+                        }
+                        if (sidebarIcon) {
+                            sidebarIcon.classList.add('hidden');
+                        }
+                    }
+
+                    if (file) {
+                        reader.readAsDataURL(file);
+                    }
+                }
+            </script>
+
+            <!-- Password Input (Optional) -->
+            <div>
+                <label class="block text-sm font-bold mb-1">New Password <span class="text-gray-400 font-normal">(Leave
+                        blank to keep current)</span></label>
+                <input type="password" name="password" placeholder="New Password"
+                    class="w-full p-4 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700 placeholder-gray-400">
+            </div>
+
+            <!-- Buttons -->
+            <button type="submit"
+                class="w-full bg-blue-500 text-white py-3 rounded-lg font-bold hover:bg-blue-600 transition shadow-md">
+                Update Profile
+            </button>
+
+        </form>
+    </div>
+
+</body>
+
+</html>

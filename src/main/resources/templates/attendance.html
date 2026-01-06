@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>Attendance</title>
+</head>
+
+<body>
+    <div class="h-full flex flex-col">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800" sec:authorize="hasAnyRole('ADMIN', 'TEACHER')">Student
+                    Attendance</h2>
+                <h2 class="text-3xl font-bold text-gray-800" sec:authorize="!hasAnyRole('ADMIN', 'TEACHER')">Your
+                    Attendance</h2>
+                <p class="text-gray-500 mt-1">Track and manage student presence per semester</p>
+            </div>
+            <a th:href="@{/attendance/create}" sec:authorize="hasRole('ADMIN')"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg flex items-center gap-2 shadow-md transition transform hover:scale-105">
+                <i class="fas fa-plus"></i> Add Attendance
+            </a>
+        </div>
+
+        <!-- Attendance Overview Dashboard -->
+        <div th:if="${isAdmin}" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div
+                class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 text-white shadow-lg border border-blue-400/20">
+                <div class="text-blue-100 text-sm font-medium mb-1 uppercase tracking-wide">Total Verified</div>
+                <div class="text-4xl font-bold" th:text="${totalRecords}"></div>
+                <div class="text-blue-100 text-xs mt-2 opacity-80">Records Logged</div>
+            </div>
+            <div
+                class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-6 text-white shadow-lg border border-green-400/20">
+                <div class="text-green-100 text-sm font-medium mb-1 uppercase tracking-wide">Presence Rate</div>
+                <div class="text-4xl font-bold" th:text="${presentRate}"></div>
+                <div class="text-green-100 text-xs mt-2 opacity-80">Overall Attendance</div>
+            </div>
+            <div
+                class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-6 text-white shadow-lg border border-red-400/20">
+                <div class="text-red-100 text-sm font-medium mb-1 uppercase tracking-wide">Attendance Issues</div>
+                <div class="text-4xl font-bold" th:text="${issueCount}"></div>
+                <div class="text-red-100 text-xs mt-2 opacity-80">Absent or Late</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div th:if="${isAdmin}" class="mb-6">
+            <div
+                class="flex w-full text-center font-bold text-lg bg-gray-100 rounded-t-xl overflow-hidden border-b border-gray-200">
+                <a th:href="@{/attendance(year=1)}" class="flex-1 py-3 transition-colors duration-200"
+                    th:classappend="${selectedYear == '1'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                    Year 1
+                </a>
+                <a th:href="@{/attendance(year=2)}" class="flex-1 py-3 transition-colors duration-200"
+                    th:classappend="${selectedYear == '2'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                    Year 2
+                </a>
+                <a th:href="@{/attendance(year=3)}" class="flex-1 py-3 transition-colors duration-200"
+                    th:classappend="${selectedYear == '3'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                    Year 3
+                </a>
+                <a th:href="@{/attendance(year=4)}" class="flex-1 py-3 transition-colors duration-200"
+                    th:classappend="${selectedYear == '4'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                    Year 4
+                </a>
+            </div>
+
+            <!-- This container holds Semester Tabs + Content -->
+            <div
+                class="bg-white border-x border-b border-gray-200 rounded-b-xl shadow-sm p-0 overflow-hidden flex flex-col items-stretch">
+                <!-- Semester Filter -->
+                <div class="flex justify-center gap-4 p-4 border-b border-gray-100 bg-gray-50/50">
+                    <a th:href="@{/attendance(year=${selectedYear}, semester='1')}"
+                        class="px-6 py-2 rounded-full font-bold transition-all shadow-sm"
+                        th:classappend="${selectedSemester == '1'} ? 'bg-blue-500 text-white' : 'bg-white text-gray-500 hover:bg-gray-100'">
+                        Semester 1
+                    </a>
+                    <a th:href="@{/attendance(year=${selectedYear}, semester='2')}"
+                        class="px-6 py-2 rounded-full font-bold transition-all shadow-sm ml-4"
+                        th:classappend="${selectedSemester == '2'} ? 'bg-blue-500 text-white' : 'bg-white text-gray-500 hover:bg-gray-100'">
+                        Semester 2
+                    </a>
+                </div>
+
+                <!-- Scrollable Content -->
+                <div class="p-6">
+                    <!-- Subject Grid (Filtered) -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 text-gray-800" th:text="'Semester ' + ${selectedSemester}">
+                            Semester</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                            <a th:each="subject : ${subjects}" th:href="@{/attendance/subject/{id}(id=${subject.id})}"
+                                class="block bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md hover:border-blue-300 transition group relative overflow-hidden">
+                                <div
+                                    class="absolute top-0 right-0 w-16 h-16 bg-blue-500 rounded-full opacity-10 transform translate-x-8 -translate-y-8">
+                                </div>
+                                <p class="text-sm font-bold text-gray-800 mb-1 z-10 relative">Subject: <span
+                                        class="font-normal group-hover:text-blue-600 transition"
+                                        th:text="${subject.name}">Subject Name</span></p>
+                                <p class="text-sm font-bold text-gray-800 z-10 relative">Teacher: <span
+                                        class="font-normal" th:text="${subject.teacherName}">Teacher Name</span></p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div th:if="${#lists.isEmpty(subjects)}"
+                        class="text-center text-gray-500 mt-10 p-10 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+                        <i class="fas fa-folder-open text-4xl mb-3 text-gray-300"></i>
+                        <p>No subjects found for Semester <span th:text="${selectedSemester}"></span>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Year Header (if not admin) -->
+        <div th:unless="${isAdmin}" class="p-4 bg-white border border-gray-200 rounded-xl shadow-sm text-center">
+            <h2 class="text-2xl font-bold text-gray-800">Your Subjects (Year <span th:text="${selectedYear}">1</span>)
+            </h2>
+            <!-- Re-use the grid logic for students if needed, or keeping simple for now -->
+        </div>
+
+    </div>
+</body>
+
+</html>

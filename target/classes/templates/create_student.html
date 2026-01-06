@@ -1,0 +1,174 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>Add Students</title>
+</head>
+
+<body>
+    <div class="w-full relative h-full flex flex-col items-center">
+
+        <!-- Header with Back Button and Title -->
+        <div class="w-full relative flex items-center justify-center mb-8 shrink-0">
+            <a th:href="@{/students}" class="absolute left-0 text-2xl text-black hover:text-gray-700">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h2 class="text-2xl font-bold">Add Students</h2>
+        </div>
+
+        <form th:action="@{/students/create}" th:object="${student}" method="post"
+            class="w-full max-w-2xl mx-auto flex-1 overflow-auto px-4 pb-4">
+
+            <h3 class="text-xl font-bold mb-8 text-center">Student Information</h3>
+
+            <div th:if="${error}" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4"
+                role="alert">
+                <strong class="font-bold">Error!</strong>
+                <span class="block sm:inline" th:text="${error}">Something went wrong.</span>
+            </div>
+
+            <!-- Row 1: Student ID, Year & Semester -->
+            <div class="grid grid-cols-3 gap-6 mb-6">
+                <div>
+                    <label class="block text-sm font-bold mb-2">Student ID <span class="text-red-500">*</span></label>
+                    <input type="text" th:field="*{studentId}" placeholder="Enter student id" required
+                        class="w-full p-3 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-2">Year <span class="text-red-500">*</span></label>
+                    <select th:field="*{year}" required
+                        class="w-full p-3 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700">
+                        <option value="" disabled selected>Select</option>
+                        <option value="1">Year 1</option>
+                        <option value="2">Year 2</option>
+                        <option value="3">Year 3</option>
+                        <option value="4">Year 4</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-2">Semester <span class="text-red-500">*</span></label>
+                    <select th:field="*{semester}" required
+                        class="w-full p-3 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700">
+                        <option value="" disabled selected>Select</option>
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Row 1b: Department & Status -->
+            <div class="grid grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label class="block text-sm font-bold mb-2">Department <span class="text-red-500">*</span></label>
+                    <input type="text" th:field="*{department}" placeholder="Enter department" required
+                        class="w-full p-3 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-2">Status <span class="text-red-500">*</span></label>
+                    <select th:field="*{status}" required
+                        class="w-full p-3 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700">
+                        <option value="Active">Active</option>
+                        <option value="Dropped">Dropped</option>
+                        <option value="Suspended">Suspended</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Row 2: First Name & Last Name -->
+            <div class="grid grid-cols-2 gap-8 mb-6">
+                <div>
+                    <label class="block text-sm font-bold mb-2">First Name <span class="text-red-500">*</span></label>
+                    <input type="text" th:field="*{firstName}" placeholder="Enter your first name" required
+                        class="w-full p-3 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-2">Last Name <span class="text-red-500">*</span></label>
+                    <input type="text" th:field="*{lastName}" placeholder="Enter your last name" required
+                        class="w-full p-3 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400">
+                </div>
+            </div>
+
+            <!-- Row 3: Gender -->
+            <div class="mb-6">
+                <label class="block text-sm font-bold mb-2">Gender <span class="text-red-500">*</span></label>
+                <div class="grid grid-cols-2 gap-8">
+                    <label class="cursor-pointer relative">
+                        <input type="radio" th:field="*{gender}" value="Male"
+                            class="peer absolute inset-0 w-full h-full opacity-0 z-10 cursor-pointer" required>
+                        <div
+                            class="w-full p-3 bg-blue-50 border border-blue-100 rounded-lg flex items-center justify-between peer-checked:border-blue-500 peer-checked:bg-blue-100 peer-checked:[&>.indicator]:bg-blue-500 peer-checked:[&>.indicator]:border-blue-500 transition">
+                            <span class="font-medium text-gray-700">Male</span>
+                            <div class="indicator w-5 h-5 rounded-full border border-gray-400">
+                            </div>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer relative">
+                        <input type="radio" th:field="*{gender}" value="Female"
+                            class="peer absolute inset-0 w-full h-full opacity-0 z-10 cursor-pointer">
+                        <div
+                            class="w-full p-3 bg-blue-50 border border-blue-100 rounded-lg flex items-center justify-between peer-checked:border-pink-500 peer-checked:bg-pink-100 peer-checked:[&>.indicator]:bg-pink-500 peer-checked:[&>.indicator]:border-pink-500 transition">
+                            <span class="font-medium text-gray-700">Female</span>
+                            <div class="indicator w-5 h-5 rounded-full border border-gray-400">
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Row 4: Birth Date -->
+            <div class="mb-6">
+                <label class="block text-sm font-bold mb-2">Birth Date <span class="text-red-500">*</span></label>
+                <input type="date" th:field="*{birthDate}" required
+                    class="w-full p-3 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-500">
+            </div>
+
+            <!-- Row 5: Email -->
+            <div class="mb-8">
+                <label class="block text-sm font-bold mb-2">Email <span class="text-red-500">*</span></label>
+                <input type="email" th:field="*{email}" placeholder="example@gmail.com" required
+                    class="w-full p-3 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400">
+            </div>
+
+            <!-- Submit Button -->
+            <!-- Submit Button -->
+            <div class="flex justify-center mt-6">
+                <button type="submit"
+                    class="w-48 bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition shadow-md">
+                    Save
+                </button>
+            </div>
+        </form>
+
+        <!-- Success Modal -->
+        <div th:if="${success}" class="fixed inset-0 flex items-center justify-center z-50">
+            <!-- Dark Overlay -->
+            <div class="absolute inset-0 bg-gray-900 bg-opacity-75 backdrop-blur-sm"></div>
+
+            <!-- Modal Card -->
+            <div class="bg-white rounded-2xl shadow-2xl text-center max-w-md w-full p-8 relative z-10 mx-4">
+                <h3 class="text-2xl font-bold text-black mb-6">Already created</h3>
+
+                <!-- Green Checkmark Circle -->
+                <div class="flex justify-center mb-8">
+                    <div class="w-24 h-24 rounded-full border-4 border-green-500 flex items-center justify-center">
+                        <i class="fas fa-check text-5xl text-green-500"></i>
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <a th:href="@{/students}"
+                        class="flex-1 py-3 px-4 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition text-center">
+                        View list
+                    </a>
+                    <a th:href="@{/students/create}"
+                        class="flex-1 py-3 px-4 rounded-lg bg-blue-500 text-white font-semibold hover:bg-blue-600 transition text-center">
+                        Add student
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>

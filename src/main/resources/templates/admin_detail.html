@@ -1,0 +1,75 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>Admin Detail</title>
+</head>
+
+<body>
+    <div class="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-md">
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-bold text-gray-800">Admin Detail</h2>
+            <a th:href="@{/admins}" class="text-gray-500 hover:text-gray-700 transition">
+                <i class="fas fa-times text-xl"></i>
+            </a>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-6 text-white shadow-lg">
+                <div class="text-red-100 text-sm font-medium mb-1 uppercase tracking-wide">System Access</div>
+                <div class="text-3xl font-bold">Unrestricted</div>
+                <div class="text-red-100 text-xs mt-2 opacity-80">Full System Privileges</div>
+            </div>
+            <div class="bg-white rounded-xl p-6 border border-gray-200 shadow-sm flex flex-col justify-center">
+                <div class="text-gray-500 text-sm font-medium mb-1 uppercase tracking-wide">Account Status</div>
+                <div class="text-2xl font-bold text-green-600">Active</div>
+                <div class="text-gray-400 text-xs mt-1">Authorized Administrator</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Admin ID -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Admin ID</label>
+                <div class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 text-gray-800">
+                    <span th:text="${admin.id}"></span>
+                </div>
+            </div>
+
+            <!-- Role -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                <div class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 text-gray-800">
+                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700"
+                        th:text="${admin.role}">ADMIN</span>
+                </div>
+            </div>
+
+            <!-- Username -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                <div class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 text-gray-800">
+                    <span th:text="${admin.username}"></span>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                <div class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 text-gray-800">
+                    <span th:text="${admin.email}"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-8 flex justify-end gap-3 border-t border-gray-100 mt-6">
+            <a th:href="@{/admins/edit/{id}(id=${admin.id})}"
+                class="px-6 py-2.5 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition shadow-sm flex items-center gap-2">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+        </div>
+    </div>
+</body>
+
+</html>

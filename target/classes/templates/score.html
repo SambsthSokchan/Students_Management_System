@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>List Score</title>
+</head>
+
+<body>
+    <div class="h-full flex flex-col">
+        <!-- Header -->
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800" sec:authorize="hasAnyRole('ADMIN', 'TEACHER')">Student Scores
+            </h2>
+            <h2 class="text-3xl font-bold text-gray-800" sec:authorize="!hasAnyRole('ADMIN', 'TEACHER')">Your Scores
+            </h2>
+            <p class="text-gray-500 mt-1">Manage and track student academic performance</p>
+        </div>
+        <a th:href="@{/score/create}" sec:authorize="hasRole('ADMIN')"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg flex items-center gap-2 shadow-md transition transform hover:scale-105">
+            <i class="fas fa-plus"></i> Add Score
+        </a>
+    </div>
+
+    <!-- Performance Overview Dashboard -->
+    <div sec:authorize="hasAnyRole('ADMIN', 'TEACHER')" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div
+            class="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl p-6 text-white shadow-lg border border-indigo-400/20">
+            <div class="text-indigo-100 text-sm font-medium mb-1 uppercase tracking-wide">Total Evaluations</div>
+            <div class="text-4xl font-bold" th:text="${totalScores}"></div>
+            <div class="text-indigo-100 text-xs mt-2 opacity-80">Graded Assignments</div>
+        </div>
+        <div
+            class="bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl p-6 text-white shadow-lg border border-amber-400/20">
+            <div class="text-amber-100 text-sm font-medium mb-1 uppercase tracking-wide">Average Score</div>
+            <div class="text-4xl font-bold" th:text="${avgScore}"></div>
+            <div class="text-amber-100 text-xs mt-2 opacity-80">System-wide Performance</div>
+        </div>
+        <div
+            class="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl p-6 text-white shadow-lg border border-emerald-400/20">
+            <div class="text-emerald-100 text-sm font-medium mb-1 uppercase tracking-wide">Pass Rate</div>
+            <div class="text-4xl font-bold" th:text="${passRate}"></div>
+            <div class="text-emerald-100 text-xs mt-2 opacity-80">Scores >= 50</div>
+        </div>
+    </div>
+
+    <!-- Student Header (if not admin/teacher) -->
+
+
+    <!-- Alerts -->
+    <div th:if="${success}" class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-r"
+        role="alert">
+        <p class="font-bold">Success</p>
+        <p th:text="${success}"></p>
+    </div>
+    <div th:if="${error}" class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r" role="alert">
+        <p class="font-bold">Error</p>
+        <p th:text="${error}"></p>
+    </div>
+
+    <!-- Tabs (Admin/Teacher Only) -->
+    <div sec:authorize="hasAnyRole('ADMIN', 'TEACHER')" class="mb-6">
+        <div
+            class="flex w-full text-center font-bold text-lg bg-gray-100 rounded-t-xl overflow-hidden border-b border-gray-200">
+            <a th:href="@{/score(year=1)}" class="flex-1 py-3 transition-colors duration-200"
+                th:classappend="${selectedYear == '1'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                Year 1
+            </a>
+            <a th:href="@{/score(year=2)}" class="flex-1 py-3 transition-colors duration-200"
+                th:classappend="${selectedYear == '2'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                Year 2
+            </a>
+            <a th:href="@{/score(year=3)}" class="flex-1 py-3 transition-colors duration-200"
+                th:classappend="${selectedYear == '3'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                Year 3
+            </a>
+            <a th:href="@{/score(year=4)}" class="flex-1 py-3 transition-colors duration-200"
+                th:classappend="${selectedYear == '4'} ? 'bg-white text-blue-600 border-t-4 border-blue-600 shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700'">
+                Year 4
+            </a>
+        </div>
+
+        <!-- This container holds Semester Tabs + Table -->
+        <div
+            class="bg-white border-x border-b border-gray-200 rounded-b-xl shadow-sm p-0 overflow-hidden flex flex-col items-stretch">
+            <!-- Semester Toggle Tabs -->
+            <div class="flex justify-center gap-4 p-4 border-b border-gray-100 bg-gray-50/50">
+                <button onclick="switchSemester('1')" id="btn-sem1"
+                    class="px-6 py-2 rounded-full font-bold transition-all shadow-sm bg-blue-500 text-white">
+                    Semester 1
+                </button>
+                <button onclick="switchSemester('2')" id="btn-sem2"
+                    class="px-6 py-2 rounded-full font-bold transition-all shadow-sm bg-white text-gray-500 hover:bg-gray-100">
+                    Semester 2
+                </button>
+            </div>
+
+            <!-- Matrix Table (Shared) -->
+            <div class="overflow-auto">
+                <!-- Semester 1 Table -->
+                <div id="sem1-table" class="transition-opacity duration-300">
+                    <table class="w-full text-center border-collapse">
+                        <thead class="bg-gray-50 sticky top-0">
+                            <!-- Grouping Header -->
+                            <tr>
+                                <th colspan="5"
+                                    class="p-3 border border-gray-200 bg-gray-100 text-gray-500 font-bold uppercase text-xs tracking-wider">
+                                    Student Info</th>
+                                <th th:colspan="${#lists.size(sem1Subjects)}"
+                                    class="p-3 border border-gray-200 bg-blue-100 text-blue-900 font-bold text-lg text-center">
+                                    Semester 1</th>
+                                <th sec:authorize="hasRole('ADMIN')" colspan="2"
+                                    class="p-3 border border-gray-200 bg-gray-100 text-gray-500 font-bold uppercase text-xs tracking-wider">
+                                    Action</th>
+                            </tr>
+                            <tr>
+                                <!-- Fixed Columns -->
+                                <th class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white">
+                                    No.</th>
+                                <th class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white">
+                                    Student ID</th>
+                                <th class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white">
+                                    First Name</th>
+                                <th class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white">
+                                    Last Name</th>
+                                <th class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white">
+                                    Gender</th>
+
+                                <!-- Semester 1 Subjects -->
+                                <th th:each="subject : ${sem1Subjects}"
+                                    class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white"
+                                    th:text="${subject.name}">Subject</th>
+
+                                <th
+                                    class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap text-blue-700 bg-blue-50">
+                                    GPA
+                                </th>
+                                <th sec:authorize="hasRole('ADMIN')"
+                                    class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap w-24 bg-white">
+                                    Others</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm text-gray-700">
+                            <tr th:each="row, iterStat : ${scoreRows}"
+                                class="hover:bg-blue-50/50 transition border-b border-gray-100 last:border-0">
+                                <!-- Fixed Data -->
+                                <td class="p-3 border border-gray-200" th:text="${iterStat.count}"></td>
+                                <td class="p-3 border border-gray-200 font-medium"
+                                    th:text="${row['student'].studentId}"></td>
+                                <td class="p-3 border border-gray-200" th:text="${row['student'].firstName}"></td>
+                                <td class="p-3 border border-gray-200" th:text="${row['student'].lastName}"></td>
+                                <td class="p-3 border border-gray-200" th:text="${row['student'].gender}"></td>
+
+                                <!-- Semester 1 Scores -->
+                                <td th:each="subject : ${sem1Subjects}" class="p-3 border border-gray-200">
+                                    <span th:if="${row['scores'].containsKey(subject.name)}"
+                                        th:text="${row['scores'].get(subject.name).score}"
+                                        class="font-bold text-gray-800"></span>
+                                    <span th:unless="${row['scores'].containsKey(subject.name)}"
+                                        class="text-gray-300">-</span>
+                                </td>
+
+                                <!-- GPA Sem 1 -->
+                                <td class="p-3 border border-gray-200 font-bold text-blue-600 bg-blue-50/30"
+                                    th:text="${row['gpaSem1']}">
+                                </td>
+
+                                <td sec:authorize="hasRole('ADMIN')" class="p-3 border border-gray-200">
+                                    <div class="flex justify-center gap-2">
+                                        <a th:href="@{/score/student/{id}/grade(id=${row['student'].id}, year=${selectedYear}, semester='1')}"
+                                            class="text-blue-500 hover:text-blue-600 transition p-1"
+                                            title="Edit Grades (Sem 1)">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form
+                                            th:action="@{/score/student/{id}/delete-all-scores(id=${row['student'].id})}"
+                                            method="post" class="inline-block"
+                                            onsubmit="return confirm('Are you sure you want to delete all scores for this student?');">
+                                            <input type="hidden" name="year" th:value="${selectedYear}" />
+                                            <button type="submit" class="text-red-500 hover:text-red-600 transition p-1"
+                                                title="Delete All Scores">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Semester 2 Table -->
+                <div id="sem2-table" class="hidden transition-opacity duration-300">
+                    <table class="w-full text-center border-collapse">
+                        <thead class="bg-gray-50 sticky top-0">
+                            <!-- Grouping Header -->
+                            <tr>
+                                <th colspan="5"
+                                    class="p-3 border border-gray-200 bg-gray-100 text-gray-500 font-bold uppercase text-xs tracking-wider">
+                                    Student Info</th>
+                                <th th:colspan="${#lists.size(sem2Subjects)}"
+                                    class="p-3 border border-gray-200 bg-blue-100 text-blue-900 font-bold text-lg text-center">
+                                    Semester 2</th>
+                                <th sec:authorize="hasRole('ADMIN')" colspan="2"
+                                    class="p-3 border border-gray-200 bg-gray-100 text-gray-500 font-bold uppercase text-xs tracking-wider">
+                                    Action</th>
+                            </tr>
+                            <tr>
+                                <!-- Fixed Columns -->
+                                <th class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white">
+                                    No.</th>
+                                <th class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white">
+                                    Student ID</th>
+                                <th class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white">
+                                    First Name</th>
+                                <th class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white">
+                                    Last Name</th>
+                                <th class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white">
+                                    Gender</th>
+
+                                <!-- Semester 2 Subjects -->
+                                <th th:each="subject : ${sem2Subjects}"
+                                    class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap bg-white"
+                                    th:text="${subject.name}">Subject</th>
+
+                                <th
+                                    class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap text-blue-700 bg-blue-50">
+                                    GPA
+                                </th>
+                                <th sec:authorize="hasRole('ADMIN')"
+                                    class="p-3 border border-gray-200 text-xs font-bold whitespace-nowrap w-24 bg-white">
+                                    Others</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm text-gray-700">
+                            <tr th:each="row, iterStat : ${scoreRows}"
+                                class="hover:bg-blue-50/50 transition border-b border-gray-100 last:border-0">
+                                <!-- Fixed Data -->
+                                <td class="p-3 border border-gray-200" th:text="${iterStat.count}"></td>
+                                <td class="p-3 border border-gray-200 font-medium"
+                                    th:text="${row['student'].studentId}"></td>
+                                <td class="p-3 border border-gray-200" th:text="${row['student'].firstName}"></td>
+                                <td class="p-3 border border-gray-200" th:text="${row['student'].lastName}"></td>
+                                <td class="p-3 border border-gray-200" th:text="${row['student'].gender}"></td>
+
+                                <!-- Semester 2 Scores -->
+                                <td th:each="subject : ${sem2Subjects}" class="p-3 border border-gray-200">
+                                    <span th:if="${row['scores'].containsKey(subject.name)}"
+                                        th:text="${row['scores'].get(subject.name).score}"
+                                        class="font-bold text-gray-800"></span>
+                                    <span th:unless="${row['scores'].containsKey(subject.name)}"
+                                        class="text-gray-300">-</span>
+                                </td>
+
+                                <!-- GPA Sem 2 -->
+                                <td class="p-3 border border-gray-200 font-bold text-blue-600 bg-blue-50/30"
+                                    th:text="${row['gpaSem2']}">
+                                </td>
+
+                                <td sec:authorize="hasRole('ADMIN')" class="p-3 border border-gray-200">
+                                    <div class="flex justify-center gap-2">
+                                        <a th:href="@{/score/student/{id}/grade(id=${row['student'].id}, year=${selectedYear}, semester='2')}"
+                                            class="text-blue-500 hover:text-blue-600 transition p-1"
+                                            title="Edit Grades (Sem 2)">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form
+                                            th:action="@{/score/student/{id}/delete-all-scores(id=${row['student'].id})}"
+                                            method="post" class="inline-block"
+                                            onsubmit="return confirm('Are you sure you want to delete all scores for this student?');">
+                                            <input type="hidden" name="year" th:value="${selectedYear}" />
+                                            <button type="submit" class="text-red-500 hover:text-red-600 transition p-1"
+                                                title="Delete All Scores">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(scoreRows)}">
+                                <td th:colspan="${4 + (subjects != null ? subjects.size() : 0) + 2}"
+                                    class="p-10 text-center text-gray-500">
+                                    No students or scores found for this year.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${studentPage != null and studentPage.totalPages > 1}"
+                class="flex justify-center p-4 border-t border-gray-100 bg-gray-50/50">
+                <nav class="flex items-center gap-2">
+                    <!-- Previous Link (Enabled) -->
+                    <a th:href="@{/score(page=${studentPage.number - 1}, year=${selectedYear})}"
+                        th:if="${studentPage.hasPrevious()}"
+                        class="px-3 py-1.5 rounded-md bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-blue-600 text-sm font-medium transition shadow-sm">
+                        Previous
+                    </a>
+                    <!-- Previous Span (Disabled) -->
+                    <span th:unless="${studentPage.hasPrevious()}"
+                        class="px-3 py-1.5 rounded-md bg-transparent text-gray-400 text-sm font-medium cursor-not-allowed">
+                        Previous
+                    </span>
+
+                    <!-- Page Numbers -->
+                    <div class="flex gap-1">
+                        <a th:each="i : ${#numbers.sequence(0, studentPage.totalPages - 1)}"
+                            th:href="@{/score(page=${i}, year=${selectedYear})}" th:text="${i + 1}"
+                            th:classappend="${i == studentPage.number} ? 'bg-blue-600 text-white shadow-sm ring-1 ring-blue-600' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'"
+                            class="w-8 h-8 flex items-center justify-center rounded-md text-sm font-medium transition shadow-sm">
+                        </a>
+                    </div>
+
+                    <!-- Next Link (Enabled) -->
+                    <a th:href="@{/score(page=${studentPage.number + 1}, year=${selectedYear})}"
+                        th:if="${studentPage.hasNext()}"
+                        class="px-3 py-1.5 rounded-md bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-blue-600 text-sm font-medium transition shadow-sm">
+                        Next
+                    </a>
+                    <!-- Next Span (Disabled) -->
+                    <span th:unless="${studentPage.hasNext()}"
+                        class="px-3 py-1.5 rounded-md bg-transparent text-gray-400 text-sm font-medium cursor-not-allowed">
+                        Next
+                    </span>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toggle Script -->
+    <script>
+        function switchSemester(sem) {
+            const table1 = document.getElementById('sem1-table');
+            const table2 = document.getElementById('sem2-table');
+            const btn1 = document.getElementById('btn-sem1');
+            const btn2 = document.getElementById('btn-sem2');
+
+            if (sem === '1') {
+                table1.classList.remove('hidden');
+                table2.classList.add('hidden');
+
+                // Update Buttons
+                btn1.classList.remove('bg-white', 'text-gray-500', 'hover:bg-gray-100');
+                btn1.classList.add('bg-blue-500', 'text-white');
+
+                btn2.classList.remove('bg-blue-500', 'text-white');
+                btn2.classList.add('bg-white', 'text-gray-500', 'hover:bg-gray-100');
+            } else {
+                table1.classList.add('hidden');
+                table2.classList.remove('hidden');
+
+                // Update Buttons
+                btn2.classList.remove('bg-white', 'text-gray-500', 'hover:bg-gray-100');
+                btn2.classList.add('bg-blue-500', 'text-white');
+
+                btn1.classList.remove('bg-blue-500', 'text-white');
+                btn1.classList.add('bg-white', 'text-gray-500', 'hover:bg-gray-100');
+            }
+        }
+    </script>
+</body>
+
+</html>

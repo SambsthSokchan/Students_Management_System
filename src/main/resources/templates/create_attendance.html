@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::body})}">
+
+<head>
+    <title>Create Attendance</title>
+</head>
+
+<body>
+
+    <div class="w-full max-w-md p-8 relative mx-auto h-full flex flex-col justify-center">
+
+        <!-- Header with Back Arrow and Title -->
+        <div class="relative flex items-center justify-center mb-8">
+            <a th:href="@{/dashboard}" class="absolute left-0 text-black text-2xl">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h2 class="text-2xl font-bold">Create Attendance</h2>
+        </div>
+
+        <!-- Attendance Date Header -->
+        <h3 class="text-xl font-bold text-center mb-6">Attendance Date</h3>
+
+        <form th:action="@{/attendance/create}" method="post" class="space-y-6">
+
+            <div th:if="${error}" class="bg-red-100 text-red-700 p-3 rounded mb-4" th:text="${error}"></div>
+
+            <!-- Subject Input -->
+            <div>
+                <label class="block text-sm font-bold mb-1">Subject</label>
+                <select name="subject"
+                    class="w-full p-4 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700 placeholder-gray-400 appearance-none">
+                    <option value="" disabled selected>Select a subject</option>
+                    <option th:each="subj : ${subjects}" th:value="${subj.name}"
+                        th:text="${subj.name} + ' (' + ${subj.year} + ' - ' + ${subj.semester} + ')'"></option>
+                </select>
+            </div>
+
+            <!-- Date Input -->
+            <div>
+                <label class="block text-sm font-bold mb-1">Date <span class="text-red-500">*</span></label>
+                <input type="date" name="date" required
+                    class="w-full p-4 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-700 placeholder-gray-400">
+            </div>
+
+            <!-- Student ID Input (Kept for functionality) -->
+            <div>
+                <label class="block text-sm font-bold mb-1">Student ID <span class="text-red-500">*</span></label>
+                <input type="text" name="studentId" placeholder="Enter student id" required
+                    class="w-full p-4 bg-blue-50 border border-blue-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+
+            <!-- Save Button -->
+            <button type="submit"
+                class="w-full bg-blue-500 text-white py-3 rounded-lg font-bold hover:bg-blue-600 transition shadow-md">
+                Save
+            </button>
+        </form>
+
+        <!-- Success Modal -->
+        <div th:if="${success}" class="fixed inset-0 flex items-center justify-center z-50">
+            <!-- Dark Overlay -->
+            <div class="absolute inset-0 bg-gray-900 bg-opacity-75 backdrop-blur-sm"></div>
+
+            <!-- Modal Card -->
+            <div class="bg-white rounded-2xl shadow-2xl text-center max-w-md w-full p-8 relative z-10 mx-4">
+                <h3 class="text-2xl font-bold text-black mb-6">Already created</h3>
+
+                <!-- Green Checkmark Circle -->
+                <div class="flex justify-center mb-8">
+                    <div class="w-24 h-24 rounded-full border-4 border-green-500 flex items-center justify-center">
+                        <i class="fas fa-check text-5xl text-green-500"></i>
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <a th:href="@{/attendance}"
+                        class="flex-1 py-3 px-4 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition text-center">
+                        View list
+                    </a>
+                    <a th:href="@{/attendance/create}"
+                        class="flex-1 py-3 px-4 rounded-lg bg-blue-500 text-white font-semibold hover:bg-blue-600 transition text-center">
+                        Add attendance
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
